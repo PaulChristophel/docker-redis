@@ -25,7 +25,16 @@ sort -u /tmp/runtime-libraries | while IFS= read -r library; do
     rpm -qf "$(readlink -f "${library}")" --qf '%{NAME}\n' >> /tmp/runtime-package-names
 done
 sort -u /tmp/runtime-package-names > /tmp/runtime-package-names.sorted
-set -- openSUSE-release
+# Packages that must stay even though nothing in the rootfs requires them:
+# the ELF owners, the OS identity, and the base layout (/etc/passwd, /lib64).
+{
+    printf '%s\n' openSUSE-release filesystem system-user-root
+    cat /tmp/runtime-package-names.sorted
+} | sort -u > /tmp/protected-packages
+
+# busybox-sh is the smallest /bin/sh provider for package scriptlets during
+# installation; it and the rest of the shell are removed below.
+set -- openSUSE-release busybox-sh
 while IFS= read -r package; do
     set -- "$@" "$package"
 done < /tmp/runtime-package-names.sorted
@@ -33,6 +42,39 @@ zypper --installroot /rootfs --non-interactive --gpg-auto-import-keys \
     install --no-recommends "$@"
 zypper --installroot /rootfs --non-interactive clean --all
 rm -rf /rootfs/var/cache/zypp
+
+# Redis never executes a shell. Package scriptlets need /bin/sh and
+# /usr/bin/env (libopenssl3 requires it) only while installing, so erase their
+# providers without dependency checks, then erase every package nothing else
+# requires. Only those install-time requirements remain unsatisfied in the
+# RPM database.
+rpm --root /rootfs -q --whatprovides /usr/bin/sh /usr/bin/env --qf '%{NAME}\n' |
+    sort -u > /tmp/shell-packages
+if grep -Fxf /tmp/protected-packages /tmp/shell-packages; then
+    echo 'A protected runtime package provides the shell or env' >&2
+    exit 1
+fi
+xargs rpm --root /rootfs -e --nodeps --noscripts --notriggers < /tmp/shell-packages
+pruned=1
+while [ "$pruned" = 1 ]; do
+    pruned=0
+    for package in $(rpm --root /rootfs -qa --qf '%{NAME}\n'); do
+        if grep -Fqx "$package" /tmp/protected-packages; then
+            continue
+        fi
+        if rpm --root /rootfs -e --test --noscripts "$package" > /dev/null 2>&1; then
+            echo "Removing unrequired package ${package}"
+            rpm --root /rootfs -e --noscripts --notriggers "$package"
+            pruned=1
+        fi
+    done
+done
+for path in /usr/bin/sh /usr/bin/bash /usr/bin/busybox /usr/bin/env; do
+    if [ -e "/rootfs${path}" ] || [ -L "/rootfs${path}" ]; then
+        echo "${path} remains in the runtime rootfs" >&2
+        exit 1
+    fi
+done
 rpm --root /rootfs -q openSUSE-release
 test -s /rootfs/usr/lib/os-release
 mkdir -p /rootfs/usr/share/redis

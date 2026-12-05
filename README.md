@@ -6,8 +6,11 @@ libraries, their package-managed runtime dependencies, configuration, licenses,
 and writable `/data` and `/tmp` directories. `zypper --installroot` installs the
 packages owning the ELF dependencies plus `openSUSE-release`, with recommendations
 disabled. OS identity files and the runtime RPM database are retained for scanners.
-Required OS dependencies can include Bash and BusyBox; the image does not contain
-zypper, compilers, or Python. Individual library files are not copied.
+The image has no shell: the `/bin/sh` and `/usr/bin/env` providers that package
+scriptlets need during installation are erased afterwards, along with every package
+only they required, so `rpm -V` reports those two requirements as unsatisfied. The
+image does not contain zypper, compilers, or Python. Individual library files are
+not copied.
 
 ## Build
 

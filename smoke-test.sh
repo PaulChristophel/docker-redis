@@ -43,4 +43,17 @@ rpm --root /rootfs -q openSUSE-release
 test -s /rootfs/usr/share/redis/runtime-packages.txt
 test ! -e /rootfs/usr/bin/zypper
 test ! -e /rootfs/usr/bin/python3
+for path in /bin/sh /usr/bin/sh /usr/bin/bash /usr/bin/busybox /usr/bin/env; do
+    if [ -e "/rootfs${path}" ] || [ -L "/rootfs${path}" ]; then
+        echo "${path} is present in the runtime rootfs" >&2
+        exit 1
+    fi
+done
+for package in bash bash-sh busybox busybox-sh busybox-coreutils coreutils; do
+    if rpm --root /rootfs -q "$package" > /dev/null; then
+        echo "$package is installed in the runtime rootfs" >&2
+        exit 1
+    fi
+done
+test -s /rootfs/etc/passwd
 test -x /rootfs/usr/local/bin/redis-cli

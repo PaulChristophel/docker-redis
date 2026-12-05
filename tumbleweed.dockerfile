@@ -1,8 +1,8 @@
 # Build from images.json with: ./scripts/build-image.sh
 ARG BASE=docker.io/opensuse/tumbleweed:latest@sha256:24631e8a662ce93a4dc6d612f0f4b6d334606d624b157e3f161957de68ce2876
 FROM ${BASE} AS build-dependencies
-ARG REDIS_VERSION=8.10.3
-ARG REDIS_SHA256=5e0c00ed77f789fb1a4a30f1fbb58a793cc88c41c0f11f0e38e1b4f192991188
+ARG REDIS_VERSION=8.12.1
+ARG REDIS_SHA256=452c260bfc94fad3cc7e1fc03205056b7baa3a62b5cc188a12c773475c9f475f
 ARG BUILD_JOBS=4
 
 RUN zypper --non-interactive --gpg-auto-import-keys install --no-recommends \
@@ -49,10 +49,10 @@ COPY check-build-deps.sh /opt/build/check-build-deps.sh
 RUN sh /opt/build/check-build-deps.sh
 
 FROM build-dependencies AS builder
-ARG REDIS_VERSION=8.10.3
-ARG REDIS_SHA256=5e0c00ed77f789fb1a4a30f1fbb58a793cc88c41c0f11f0e38e1b4f192991188
+ARG REDIS_VERSION=8.12.1
+ARG REDIS_SHA256=452c260bfc94fad3cc7e1fc03205056b7baa3a62b5cc188a12c773475c9f475f
 # Release asset name; Redis 8.12+ versions it (redis-full-<version>.tar.gz).
-ARG REDIS_ASSET=redis-full.tar.gz
+ARG REDIS_ASSET=redis-full-8.12.1.tar.gz
 ARG BUILD_JOBS=4
 WORKDIR /usr/src/redis
 RUN curl --fail --location --retry 3 \
@@ -70,7 +70,7 @@ RUN sh /opt/build/smoke-test.sh
 
 FROM scratch
 ARG BASE
-ARG REDIS_VERSION=8.10.3
+ARG REDIS_VERSION=8.12.1
 ARG IMAGE_AUTHORS="Paul Christophel <pmartin@gatech.edu>"
 ARG IMAGE_VENDOR="Paul Christophel"
 ARG IMAGE_OWNER="Paul Christophel <pmartin@gatech.edu>"

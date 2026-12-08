@@ -15,14 +15,14 @@
   },
   "redis": [
     {
-      "version": "8.12.1",
-      "sha256": "452c260bfc94fad3cc7e1fc03205056b7baa3a62b5cc188a12c773475c9f475f",
-      "asset": "redis-full-8.12.1.tar.gz",
+      "version": "8.12.2",
+      "sha256": "29541480b7c953f555e18f0405fa3444a4df60e0140fcbfb7064d151b528d29a",
+      "asset": "redis-full-8.12.2.tar.gz",
       "channel": "stable"
     },
     {
-      "version": "8.10.4",
-      "sha256": "76288ff395ba8fb76496115ba2f795e8ab552c7c2af4134f63e4c4669b9abb40",
+      "version": "8.10.5",
+      "sha256": "4ffc64a954d3be793535cac41706bd2d081ebc06a4dc565772fd638f47a3390d",
       "asset": "redis-full.tar.gz",
       "channel": "stable"
     }

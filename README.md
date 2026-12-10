@@ -1,6 +1,6 @@
 # Redis source image for Podman
 
-Redis 8.12.1 with jemalloc, Clang/LLVM LTO, TLS, Search, JSON, Bloom, and
+Redis 8.12.2 with jemalloc, Clang/LLVM LTO, TLS, Search, JSON, Bloom, and
 TimeSeries. The final `scratch` image contains `redis-server`, `redis-cli`, the four module
 libraries, their package-managed runtime dependencies, configuration, licenses,
 and writable `/data` and `/tmp` directories. `zypper --installroot` installs the
@@ -71,7 +71,7 @@ by container uid 999. Neither certificates nor private keys are baked into the i
   -v redis-data:/data \
   -v "$PWD/redis-tls.conf:/etc/redis/tls.conf:ro" \
   -v "$PWD/tls:/tls:ro" \
-  docker.io/pcm0/redis:8.12.1-tumbleweed /etc/redis/tls.conf
+  docker.io/pcm0/redis:8.12.2-tumbleweed /etc/redis/tls.conf
 ```
 
 Configure Redis ACLs separately if you need application-level authentication or
@@ -87,8 +87,8 @@ directives in custom configurations if you want all modules loaded.
 ## Inspect
 
 ```sh
-/opt/homebrew/bin/podman run --rm docker.io/pcm0/redis:8.12.1-tumbleweed --version
-/opt/homebrew/bin/podman image inspect docker.io/pcm0/redis:8.12.1-tumbleweed \
+/opt/homebrew/bin/podman run --rm docker.io/pcm0/redis:8.12.2-tumbleweed --version
+/opt/homebrew/bin/podman image inspect docker.io/pcm0/redis:8.12.2-tumbleweed \
   --format '{{.Size}}'
 ```
 
@@ -110,7 +110,7 @@ the libraries linked by the four module builds; it excludes the build-stage RPMs
 To inspect it without requiring a shell in the image:
 
 ```sh
-container=$(podman create docker.io/pcm0/redis:8.12.1-tumbleweed)
+container=$(podman create docker.io/pcm0/redis:8.12.2-tumbleweed)
 podman cp "$container:/usr/share/redis/runtime-packages.txt" ./runtime-packages.txt
 podman rm "$container"
 ```
@@ -176,7 +176,7 @@ pin-validation failures. Omitting `--check` writes the updated manifest only aft
 all lookups succeed. The updater does not edit Dockerfile defaults.
 
 Published images have both a version/variant tag, such as
-`8.12.1-tumbleweed`, and a repository-commit tag, such as
-`8.12.1-tumbleweed-sha-9097f6e`. Both tags refer to the same image digest;
+`8.12.2-tumbleweed`, and a repository-commit tag, such as
+`8.12.2-tumbleweed-sha-9097f6e`. Both tags refer to the same image digest;
 the SHA suffix uses the first seven characters of the image repository's build
 commit, matching docker-pgbouncer.

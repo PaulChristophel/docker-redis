@@ -9,7 +9,7 @@ RUN zypper --non-interactive --gpg-auto-import-keys install --no-recommends \
       make gcc gcc-c++ glibc-devel binutils cmake git curl tar gzip xz unzip \
       rsync patch autoconf automake libtool pkgconf-pkg-config \
       libopenssl-devel openssl ca-certificates rust cargo \
-      python3 python3-devel python3-pip python3-virtualenv python313-packaging \
+      python3 python3-devel python3-pip python3-virtualenv python3-packaging \
       which findutils gawk tcl \
  && llvm_major="$(rustc -vV | sed -n 's/^LLVM version: \([0-9]*\).*/\1/p')" \
  && test -n "${llvm_major}" \
